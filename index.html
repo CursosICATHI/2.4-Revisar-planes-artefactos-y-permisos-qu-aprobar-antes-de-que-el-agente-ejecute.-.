@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supervisión, permisos y límites: qué revisar antes de usar el resultado</title>
+<style>
+
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', sans-serif; background: #f0f2f5; color: #333; }
+    .slide { width: 100%; max-width: 1024px; margin: 20px auto; background: #fff; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); overflow: hidden; min-height: 500px; display: flex; flex-direction: column; }
+    .slide-header { background: #3d5a96; padding: 18px 30px; display: flex; align-items: center; justify-content: space-between; }
+    .slide-header h2 { color: #fff; font-size: 20px; font-weight: 700; }
+    .slide-header .num { color: rgba(255,255,255,0.6); font-size: 14px; }
+    .slide-body { padding: 30px; flex: 1; }
+    .slide-footer { background: #2e4575; padding: 10px 30px; display: flex; justify-content: space-between; color: rgba(255,255,255,0.7); font-size: 12px; }
+    .portada { min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; }
+    .portada-bg { position: absolute; inset: 0; background: linear-gradient(135deg, #3d5a96 0%, #e8755c 50%, #d05a7e 100%); z-index: 0; }
+    .portada .franja1 { position: absolute; bottom: 0; left: 0; right: 0; height: 12px; background: #e8755c; z-index: 1; }
+    .portada .franja2 { position: absolute; top: 0; right: 0; width: 25%; height: 8%; background: #d05a7e; z-index: 1; }
+    .portada .franja3 { position: absolute; bottom: 0; left: 0; width: 10%; height: 18%; background: #d05a7e; z-index: 1; }
+    .portada .franja4 { position: absolute; bottom: 0; right: 0; width: 15%; height: 12%; background: #e8755c; z-index: 1; }
+    .portada-content { position: relative; z-index: 2; padding: 40px; }
+    .portada .campus { color: rgba(255,255,255,0.7); font-size: 13px; letter-spacing: 4px; font-weight: 700; margin-bottom: 40px; }
+    .portada h1 { color: #fff; font-size: 48px; font-weight: 900; line-height: 1.2; margin-bottom: 8px; text-shadow: 3px 3px 12px rgba(0,0,0,0.2); }
+    .portada h1 span { display: block; font-size: 32px; font-weight: 600; }
+    .portada .tema-label { color: rgba(255,255,255,0.85); font-size: 18px; margin-top: 50px; }
+    .portada .tema { color: #fff; font-size: 28px; font-weight: 700; margin-top: 8px; }
+    .portada .instituto { color: rgba(255,255,255,0.75); font-size: 15px; margin-top: 50px; }
+    .portada .fecha { color: rgba(255,255,255,0.55); font-size: 13px; margin-top: 10px; }
+    h3 { color: #3d5a96; font-size: 22px; margin-bottom: 20px; }
+    h4 { color: #3d5a96; font-size: 18px; margin-bottom: 12px; }
+    .block { background: #fdf4f0; border-left: 5px solid #e8755c; padding: 18px 20px; border-radius: 0 10px 10px 0; margin: 15px 0; }
+    .block-title { font-weight: 700; color: #e8755c; margin-bottom: 6px; }
+    .block-blue { background: #eff2f8; border-left: 5px solid #3d5a96; }
+    .block-blue .block-title { color: #3d5a96; }
+    .block-pink { background: #fdf0f4; border-left: 5px solid #d05a7e; }
+    .block-pink .block-title { color: #d05a7e; }
+    .block-vino { background: #fdf0f2; border-left: 5px solid #691b31; }
+    .block-vino .block-title { color: #691b31; }
+    ul, ol { padding-left: 22px; line-height: 2; }
+    li { margin-bottom: 4px; }
+    .columns { display: flex; gap: 30px; }
+    .columns > div { flex: 1; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; }
+    th { background: #3d5a96; color: #fff; }
+    tr:nth-child(even) { background: #f8f9fc; }
+    .tag { display: inline-block; background: #3d5a96; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-right: 6px; }
+    .center { text-align: center; }
+    .final { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; text-align: center; }
+    .final h2 { color: #3d5a96; font-size: 32px; margin-bottom: 20px; }
+    .final p { color: #666; font-size: 18px; }
+    .nav-bar { max-width: 1024px; margin: 10px auto; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .nav-bar button { background: #3d5a96; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; transition: all 0.2s; }
+    .nav-bar button:hover { background: #e8755c; transform: translateY(-2px); }
+    .nav-bar button.activo { background: #d05a7e; }
+    .nav-controls { max-width: 1024px; margin: 10px auto; display: flex; gap: 10px; justify-content: center; }
+    .nav-controls button { background: #3d5a96; color: #fff; border: none; padding: 10px 28px; border-radius: 25px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 15px; transition: all 0.2s; }
+    .nav-controls button:hover { background: #e8755c; transform: scale(1.05); }
+    .counter { max-width: 1024px; margin: 5px auto; text-align: center; font-size: 13px; color: #888; }
+    @media (max-width: 768px) {
+        .portada h1 { font-size: 32px; }
+        .portada h1 span { font-size: 24px; }
+        .portada .tema { font-size: 20px; }
+        .columns { flex-direction: column; }
+        .slide-body { padding: 20px; }
+        .slide-header h2 { font-size: 16px; }
+    }
+
+</style>
+</head>
+<body>
+
+<div class="nav-controls">
+    <button onclick="ant()">&#9664; Anterior</button>
+    <button onclick="sig()">Siguiente &#9654;</button>
+</div>
+<div class="counter" id="counter"></div>
+
+<div id="slides-container"></div>
+
+<script>
+const PORTADA = {
+    "etiqueta": "Tema 2.4 — Unidad 2",
+    "tema": "Supervisión, permisos<br>y límites",
+    "instituto": "Instituto de Capacitación para el Trabajo del Estado de Hidalgo"
+};
+const slides = [
+    {
+        "tipo": "portada"
+    },
+    {
+        "titulo": "Índice",
+        "num": "2 / 31",
+        "body": "<div class=\"columns\"><div><strong style=\"color:#3d5a96;\">1. Decidir</strong><br>- Por qué supervisar<br>- Modos de permiso<br>- Permisos por conector<br><br><strong style=\"color:#3d5a96;\">2. Proteger</strong><br>- Sandbox y red<br>- Datos prohibidos<br>- Eliminación y retención</div><div><strong style=\"color:#3d5a96;\">3. Verificar</strong><br>- Datos inventados<br>- Muestreo<br>- Evidencia<br><br><strong style=\"color:#3d5a96;\">4. Administrar</strong><br>- Cuotas y costos<br>- Qué no delegar<br>- Roles<br><br><strong style=\"color:#3d5a96;\">5. Cerrar</strong><br>- Actividad y rúbrica<br>- Resumen</div></div>"
+    },
+    {
+        "titulo": "Objetivo de aprendizaje",
+        "num": "3 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\">Al terminar podrás <strong>supervisar el trabajo del agente, configurar permisos y decidir qué tareas no se delegan</strong>.</p><div class=\"block\"><div class=\"block-title\">Lo que sabrás hacer</div><ul style=\"font-size:16px;line-height:2.1;\"><li>Elegir el modo de permiso adecuado.</li><li>Configurar conectores y herramientas.</li><li>Detectar datos inventados.</li><li>Administrar cuotas y proteger información.</li></ul></div>"
+    },
+    {
+        "titulo": "Por qué supervisar",
+        "num": "4 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\">El agente tiene acceso real a archivos y puede actuar en tu nombre. La supervisión no es opcional.</p><div class=\"columns\"><div><div class=\"block block-pink\"><div class=\"block-title\">Riesgos</div><ul style=\"font-size:16px;line-height:2.1;\"><li>Modificar archivos equivocados.</li><li>Exponer datos.</li><li>Enviar mensajes sin revisar.</li><li>Consumir cuota de más.</li></ul></div></div><div><div class=\"block block-blue\"><div class=\"block-title\">Controles</div><ul style=\"font-size:16px;line-height:2.1;\"><li>Modos de permiso.</li><li>Sandbox.</li><li>Revisión por muestreo.</li><li>Lista de verificación.</li></ul></div></div></div>"
+    },
+    {
+        "titulo": "Los tres modos",
+        "num": "5 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\">Cowork tiene tres formas de pedirte permiso. Se cambian desde el selector del cuadro de mensajes.</p><ul style=\"font-size:17px;line-height:2.1;\"><li><strong>Manual:</strong> pregunta antes de salir del espacio de trabajo.</li><li><strong>Auto:</strong> avanza y revisa cada acción con un filtro automático.</li><li><strong>Skip:</strong> no pregunta y no filtra.</li></ul><div class=\"block block-vino\"><div class=\"block-title\">Recomendación</div>Empieza en Manual. Cambia a Auto cuando la tarea ya salió bien varias veces.</div>"
+    },
+    {
+        "titulo": "Tabla comparativa",
+        "num": "6 / 31",
+        "body": "<table style=\"font-size:14px;\"><tr><th>Modo</th><th>Pregunta</th><th>Filtro</th><th>Uso</th></tr><tr><td>Manual</td><td>Sí</td><td>No aplica</td><td>Tareas nuevas y datos delicados</td></tr><tr><td>Auto</td><td>Solo si hay riesgo</td><td>Sí</td><td>Tareas repetitivas y probadas</td></tr><tr><td>Skip</td><td>No</td><td>No</td><td>Solo entornos controlados</td></tr></table>"
+    },
+    {
+        "titulo": "Permisos por conector",
+        "num": "7 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\">Los conectores son puentes con otras aplicaciones: correo, calendario, almacenamiento, herramientas de trabajo.</p><ul style=\"font-size:17px;line-height:2.1;\"><li>Cada conector tiene herramientas.</li><li>Cada herramienta puede tener su propio permiso.</li><li>Revisa qué herramientas incluye antes de activar.</li><li>Desactiva los que no uses.</li></ul>"
+    },
+    {
+        "titulo": "Niveles de permiso",
+        "num": "8 / 31",
+        "body": "<table style=\"font-size:14px;\"><tr><th>Nivel</th><th>Qué significa</th></tr><tr><td>Permitir siempre</td><td>Se usa sin preguntar</td></tr><tr><td>Requiere aprobación</td><td>Pregunta según el modo</td></tr><tr><td>Preguntar siempre</td><td>Pregunta en cada uso, incluso en Auto o Skip</td></tr><tr><td>Bloqueada</td><td>No se permite su uso</td></tr></table><div class=\"block block-blue\"><div class=\"block-title\">Clave</div>Para herramientas que envían cosas en tu nombre, usa «preguntar siempre».</div>"
+    },
+    {
+        "titulo": "Sandbox y red",
+        "num": "9 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\">El sandbox define qué archivos y redes puede tocar el agente; las aprobaciones definen cuándo pregunta.</p><ul style=\"font-size:17px;line-height:2.1;\"><li>Solo accede a carpetas conectadas.</li><li>La red se controla con permisos.</li><li>Los comandos elevados requieren autorización.</li><li>Cambiar quién revisa no amplía el sandbox.</li></ul><div class=\"block block-blue\"><div class=\"block-title\">Consecuencia</div>Si el agente necesita algo fuera del espacio, te lo pedirá.</div>"
+    },
+    {
+        "titulo": "Datos prohibidos",
+        "num": "10 / 31",
+        "body": "<div class=\"block block-vino\"><div class=\"block-title\">Nunca en la carpeta de trabajo</div><ul style=\"font-size:16px;line-height:2.1;\"><li>Contraseñas y claves.</li><li>Tarjetas y cuentas bancarias.</li><li>Identificaciones oficiales.</li><li>Expedientes médicos y datos de menores.</li><li>Listas de clientes con contacto.</li></ul></div><p style=\"font-size:16px;line-height:1.7;margin-bottom:12px;\">Si la tarea los necesita, usa una copia anonimizada y bórrala al terminar.</p>"
+    },
+    {
+        "titulo": "Datos inventados",
+        "num": "11 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\">El agente puede completar huecos con información plausible pero falsa.</p><ul style=\"font-size:17px;line-height:2.1;\"><li>Ocurre cuando falta un archivo o un dato.</li><li>Se ve profesional y engaña.</li><li>Se detecta comparando con la fuente.</li><li>Se previene pidiendo «marca pendiente».</li></ul>"
+    },
+    {
+        "titulo": "Muestreo",
+        "num": "12 / 31",
+        "body": "<ol style=\"font-size:16px;line-height:2.1;\"><li>Elige cinco datos al azar del entregable.</li><li>Compáralos con el archivo original.</li><li>Revisa los totales completos.</li><li>Pregunta de dónde salió cualquier dato raro.</li><li>Anota el resultado de la revisión.</li></ol><div class=\"block block-blue\"><div class=\"block-title\">Por qué muestreo</div>No puedes revisar todo, pero sí una muestra representativa y los totales.</div>"
+    },
+    {
+        "titulo": "Evidencia y trazabilidad",
+        "num": "13 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\">Pide al agente que indique de qué archivo tomó cada dato importante.</p><ul style=\"font-size:17px;line-height:2.1;\"><li>Registros de lo que ejecutó.</li><li>Archivos leídos y modificados.</li><li>Explicación de supuestos.</li><li>Resultado de pruebas.</li></ul><div class=\"block block-blue\"><div class=\"block-title\">Para qué</div>Si algo falla, puedes reconstruir qué pasó.</div>"
+    },
+    {
+        "titulo": "Cuotas y consumo",
+        "num": "14 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\">Las tareas de varios pasos consumen más que una pregunta. Cada paso usa tokens.</p><ul style=\"font-size:17px;line-height:2.1;\"><li>Una tarea puede consumir 50 a 100 veces más que un chat.</li><li>El consumo depende de archivos y pasos.</li><li>Revisa el uso en Ajustes.</li><li>Planifica las tareas largas.</li></ul>"
+    },
+    {
+        "titulo": "Cómo reducir consumo",
+        "num": "15 / 31",
+        "body": "<ul style=\"font-size:16px;line-height:2.1;\"><li>Agrupa trabajo relacionado en una tarea.</li><li>Abre una conversación nueva para temas distintos.</li><li>Pide un borrador antes del entregable completo.</li><li>Evita repetir la misma tarea con cambios mínimos.</li><li>Cancela tareas que ya no necesitas.</li></ul>"
+    },
+    {
+        "titulo": "Qué no delegar",
+        "num": "16 / 31",
+        "body": "<table style=\"font-size:14px;\"><tr><th>Situación</th><th>Agente</th><th>Persona</th></tr><tr><td>Queja de cliente</td><td>Borrador y resumen</td><td>Escuchar y decidir</td></tr><tr><td>Pago o devolución</td><td>Preparar datos</td><td>Autorizar el movimiento</td></tr><tr><td>Tema legal o fiscal</td><td>Organizar documentos</td><td>Validar con profesional</td></tr><tr><td>Salud o datos sensibles</td><td>No procesar</td><td>Atender con cuidado</td></tr><tr><td>Negociación</td><td>Comparar opciones</td><td>Negociar y cerrar</td></tr></table>"
+    },
+    {
+        "titulo": "Decisiones humanas",
+        "num": "17 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\">Si un error cuesta dinero, reputación o cumplimiento, la última palabra es humana.</p><ul style=\"font-size:17px;line-height:2.1;\"><li>Precios y descuentos.</li><li>Mensajes enviados en tu nombre.</li><li>Publicaciones en redes.</li><li>Contratación de servicios.</li></ul>"
+    },
+    {
+        "titulo": "Seguridad: plugins y skills",
+        "num": "18 / 31",
+        "body": "<ul style=\"font-size:16px;line-height:2.1;\"><li>Instala solo plugins de fuentes confiables.</li><li>Revisa qué permisos solicita.</li><li>Desconfía si pide más de lo necesario.</li><li>Mantén actualizada la aplicación.</li><li>Revisa el resumen de acciones antes de aprobar.</li></ul><div class=\"block block-pink\"><div class=\"block-title\">Regla</div>Un permiso que no tiene relación con la tarea es una señal de alerta.</div>"
+    },
+    {
+        "titulo": "Eliminación y retención",
+        "num": "19 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\">Puedes eliminar una tarea cuando quieras. Se borra del historial y de los respaldos según la política de Anthropic.</p><ul style=\"font-size:16px;line-height:2.1;\"><li>Elimina las tareas con información sensible.</li><li>Borra las carpetas temporales de tu equipo.</li><li>No reenvíes entregables con datos de clientes.</li><li>Revisa los permisos de carpetas compartidas.</li></ul>"
+    },
+    {
+        "titulo": "Equipos y roles",
+        "num": "20 / 31",
+        "body": "<table style=\"font-size:14px;\"><tr><th>Rol</th><th>Responsabilidad</th></tr><tr><td>Dueño o gerente</td><td>Define qué se delega y aprueba entregables</td></tr><tr><td>Responsable de datos</td><td>Cuida qué archivos se conectan</td></tr><tr><td>Usuario diario</td><td>Ejecuta, revisa y documenta</td></tr><tr><td>Administrador</td><td>Configura conectores y políticas</td></tr></table>"
+    },
+    {
+        "titulo": "Lista de verificación",
+        "num": "21 / 31",
+        "body": "<ul style=\"font-size:16px;line-height:2.1;\"><li>Los datos personales están correctos.</li><li>Los totales cuadran y las fórmulas están activas.</li><li>Las fechas y condiciones son reales.</li><li>No hay información inventada.</li><li>El archivo está en la carpeta correcta.</li><li>Lo compartido no expone a otros clientes.</li><li>La persona responsable aprobó.</li></ul>"
+    },
+    {
+        "titulo": "Qué hacer si falla",
+        "num": "22 / 31",
+        "body": "<table style=\"font-size:14px;\"><tr><th>Problema</th><th>Causa</th><th>Solución</th></tr><tr><td>No ve archivos</td><td>Carpeta o permiso</td><td>Revisar conexión</td></tr><tr><td>Se detuvo</td><td>Conexión o cuota</td><td>Abrir sesión y continuar</td></tr><tr><td>Cifras mal</td><td>Datos duplicados</td><td>Corregir fuente</td></tr><tr><td>Modificó otro proyecto</td><td>Carpeta equivocada</td><td>Restaurar respaldo</td></tr><tr><td>Consumo alto</td><td>Tareas largas</td><td>Agrupar y pedir borradores</td></tr></table>"
+    },
+    {
+        "titulo": "Caso: precio inventado",
+        "num": "23 / 31",
+        "body": "<div class=\"block block-vino\"><div class=\"block-title\">Situación</div>El reporte muestra renta de $18,000; el ticket decía $15,000 y estaba borroso.</div><div class=\"block block-pink\"><div class=\"block-title\">Qué pasó</div>El agente asumió la cifra del mes anterior.</div><div class=\"block block-blue\"><div class=\"block-title\">Solución</div>Corregir el dato, volver a calcular y pedir que marque pendiente lo ilegible.</div>"
+    },
+    {
+        "titulo": "Caso: dato expuesto",
+        "num": "24 / 31",
+        "body": "<div class=\"block block-vino\"><div class=\"block-title\">Situación</div>Una tabla incluía teléfonos de clientes en un archivo que se enviaría por correo.</div><div class=\"block block-blue\"><div class=\"block-title\">Qué hacer</div>Quitar la columna, anonimizar y revisar el archivo antes de enviarlo.</div><div class=\"block block-pink\"><div class=\"block-title\">Prevención</div>Instrucción global: «no incluir datos de contacto en entregables que salgan del negocio».</div>"
+    },
+    {
+        "titulo": "Actividad",
+        "num": "25 / 31",
+        "body": "<p style=\"font-size:17px;line-height:1.7;margin-bottom:12px;\"><strong>Meta:</strong> auditar una tarea ejecutada.</p><ol style=\"font-size:16px;line-height:2.1;\"><li>Revisa qué archivos se conectaron.</li><li>Clasifica los datos: públicos, internos y sensibles.</li><li>Revisa los permisos usados.</li><li>Aplica muestreo de cinco datos.</li><li>Propón tres mejoras.</li></ol><div class=\"block block-blue\"><div class=\"block-title\">Entregable</div>Ficha de auditoría de una página.</div>"
+    },
+    {
+        "titulo": "Rúbrica",
+        "num": "26 / 31",
+        "body": "<table style=\"font-size:14px;\"><tr><th>Criterio</th><th>Peso</th><th>Qué se observa</th></tr><tr><td>Clasificación de datos</td><td>25%</td><td>Distingue lo sensible</td></tr><tr><td>Revisión de permisos</td><td>25%</td><td>Modo y conectores</td></tr><tr><td>Muestreo</td><td>30%</td><td>Cinco datos comparados</td></tr><tr><td>Mejoras</td><td>20%</td><td>Propuestas concretas</td></tr></table>"
+    },
+    {
+        "titulo": "Resumen",
+        "num": "27 / 31",
+        "body": "<ul style=\"font-size:17px;line-height:2.1;\"><li>Supervisar es parte del trabajo.</li><li>Tres modos: Manual, Auto y Skip.</li><li>Permisos por conector y por herramienta.</li><li>El sandbox limita archivos y red.</li><li>Hay decisiones que siempre son humanas.</li></ul><div class=\"block center\" style=\"margin-top:15px;\"><div class=\"block-title\">Frase final</div><em>Delegar no es confiar a ciegas.</em></div>"
+    },
+    {
+        "titulo": "Autoevaluación",
+        "num": "28 / 31",
+        "body": "<ol style=\"font-size:17px;line-height:2.1;\"><li>¿Qué diferencia hay entre Manual, Auto y Skip?</li><li>¿Para qué sirve «preguntar siempre»?</li><li>¿Qué datos nunca deben entrar a la carpeta?</li><li>¿Cómo detectas un dato inventado?</li><li>¿Qué tareas no se delegan?</li></ol>"
+    },
+    {
+        "titulo": "Glosario",
+        "num": "29 / 31",
+        "body": "<table style=\"font-size:14px;\"><tr><th>Término</th><th>Significado</th></tr><tr><td>Sandbox</td><td>Espacio delimitado de archivos y red.</td></tr><tr><td>Aprobación</td><td>Permiso antes de una acción.</td></tr><tr><td>Conector</td><td>Puente con otra aplicación.</td></tr><tr><td>Muestreo</td><td>Revisar una parte para inferir el todo.</td></tr><tr><td>Retención</td><td>Tiempo que se guardan los datos.</td></tr></table>"
+    },
+    {
+        "titulo": "Recursos y consejos",
+        "num": "30 / 31",
+        "body": "<div class=\"block block-blue\"><div class=\"block-title\">Documentación</div><ul style=\"font-size:16px;line-height:2.1;\"><li>Uso seguro de Cowork (Anthropic).</li><li>Permisos y conectores.</li><li>Tareas programadas.</li><li>Política de privacidad.</li></ul></div><ul style=\"font-size:16px;line-height:2.1;\"><li>Empieza en Manual.</li><li>Configura «preguntar siempre» en correo.</li><li>Revisa el consumo cada semana.</li><li>Documenta cada incidente.</li></ul>"
+    },
+    {
+        "titulo": "Gracias por su atención",
+        "num": "31 / 31",
+        "body": "<div class=\"final\">\n            <h2>¿Dudas o comentarios?</h2>\n            <p>Participa en el foro del tema</p>\n            <p style=\"margin-top:30px;color:#3d5a96;font-weight:700;\">ICATHI 4.0 — Agentes de AI para la automatización del trabajo</p>\n        </div>"
+    }
+];
+
+let actual = 0;
+
+function renderSlide(i) {
+    const s = slides[i];
+    const c = document.getElementById('slides-container');
+    if (s.tipo === 'portada') {
+        c.innerHTML = '<div class="slide portada">' +
+            '<div class="portada-bg"></div>' +
+            '<div class="franja1"></div><div class="franja2"></div><div class="franja3"></div><div class="franja4"></div>' +
+            '<div class="portada-content">' +
+            '<div class="campus">CAMPUS VIRTUAL</div>' +
+            '<h1>Agentes de AI<span>para la automatización del trabajo</span></h1>' +
+            '<div class="tema-label">' + PORTADA.etiqueta + '</div>' +
+            '<div class="tema">' + PORTADA.tema + '</div>' +
+            '<div class="instituto">' + PORTADA.instituto + '</div>' +
+            '<div class="fecha">2026</div>' +
+            '</div></div>';
+    } else {
+        c.innerHTML = '<div class="slide">' +
+            '<div class="slide-header"><h2>' + s.titulo + '</h2><span class="num">' + s.num + '</span></div>' +
+            '<div class="slide-body">' + s.body + '</div>' +
+            '<div class="slide-footer"><span>ICATHI 4.0</span><span>' + s.num + '</span></div>' +
+            '</div>';
+    }
+    document.getElementById('counter').textContent = 'Diapositiva ' + (i + 1) + ' de ' + slides.length;
+    document.querySelectorAll('.nav-bar button').forEach((b, idx) => {
+        b.classList.toggle('activo', idx === i);
+    });
+}
+
+function sig() {
+    if (actual < slides.length - 1) { actual++; renderSlide(actual); }
+}
+function ant() {
+    if (actual > 0) { actual--; renderSlide(actual); }
+}
+
+// Nav bar
+document.addEventListener('DOMContentLoaded', () => {
+    const nav = document.createElement('div');
+    nav.className = 'nav-bar';
+    slides.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.textContent = i + 1;
+        b.onclick = () => { actual = i; renderSlide(i); };
+        nav.appendChild(b);
+    });
+    document.body.insertBefore(nav, document.querySelector('.nav-controls'));
+    renderSlide(0);
+});
+</script>
+
+</body>
+</html>
